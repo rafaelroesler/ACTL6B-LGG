@@ -1,0 +1,7 @@
+data/**
+!data/TCGA/
+!data/TCGA/ACTL6B_Figures1_2_verified_workspace.rds
+.Rhistory
+.RData
+.Rproj.user/
+sessionInfo.txt

@@ -1,0 +1,22 @@
+# Source via RUN_ACTL6B.R; reconstruct and validate original TCGA inputs.
+local({
+ root <- file.path(Sys.getenv("ACTL6B_PROJECT"),"data","TCGA")
+ for (pkg in c("data.table","TCGAbiolinks","ggplot2","patchwork")) if (!requireNamespace(pkg,quietly=TRUE)) stop("Install required package: ",pkg)
+ w <- readRDS(file.path(root,"ACTL6B_Figures1_2_verified_workspace.rds"))
+ d <- as.data.frame(w$analysis_data)
+ stopifnot(nrow(d)==509L,all(c("sampleID","ACTL6B") %in% names(d)))
+ f <- file.path(root,"expression.tsv.gz")
+ if (!file.exists(f)) {tmp <- paste0(f,".partial"); options(timeout=1800); download.file("https://tcga.xenahubs.net/download/TCGA.LGG.sampleMap/HiSeqV2.gz",tmp,mode="wb"); stopifnot(file.rename(tmp,f))}
+ raw <- data.table::fread(f,check.names=FALSE)
+ X <- as.matrix(raw[,-1,with=FALSE]); storage.mode(X)<-"double"; rownames(X)<-as.character(raw[[1]]); colnames(X)<-gsub("[.]","-",names(raw)[-1]); rm(raw)
+ ids <- substr(as.character(d$sampleID),1,15); b <- substr(colnames(X),1,15)
+ stopifnot(!anyDuplicated(ids),!anyDuplicated(b),!anyDuplicated(rownames(X)),"ACTL6B" %in% rownames(X))
+ j <- match(ids,b); stopifnot(!anyNA(j),all(substr(ids,14,15)=="01"))
+ delta <- max(abs(as.numeric(d$ACTL6B)-X["ACTL6B",j])); stopifnot(is.finite(delta),delta<=1e-6)
+ sf <- file.path(root,"TCGA_LGG_molecular_subtypes.csv")
+ if (!file.exists(sf)) data.table::fwrite(as.data.frame(TCGAbiolinks::TCGAquery_subtype(tumor="lgg")),sf)
+ m <- as.data.frame(data.table::fread(sf)); stopifnot(all(c("patient","IDH.codel.subtype") %in% names(m)))
+ assign("analysis_data",d,.GlobalEnv); assign("expr_lgg",X,.GlobalEnv); assign("lgg_subtypes",m,.GlobalEnv)
+ message("Validated 509 snapshot samples; ACTL6B maximum difference: ",delta)
+ writeLines(capture.output(sessionInfo()),file.path(root,"setup_sessionInfo.txt"))
+})
