@@ -1,6 +1,12 @@
 # ACTL6B expression in lower-grade glioma — revision code package
 
-**Status: candidate for local validation, not an independently reproduced release.** This package preserves 18 original scripts and the verified workspace snapshot. Sixteen scripts have portable path adaptations; two exploratory data acquisition/comparison scripts remain archive-only. No statistical algorithms were intentionally changed.
+**Status: R1 revision package, locally validated on December 2, 2026.**
+
+**[Download the complete reproducibility package (ZIP)](ACTL6B-LGG_reproducibility_candidate.zip)**
+
+The package preserves 18 original scripts and includes 16 path-adapted analytical scripts. The principal numerical results of the Kaplan–Meier, Cox regression, stratified sensitivity, CGGA co-expression validation, and xCell sensitivity analyses were successfully reproduced. The remaining scripts were retained but not rerun during this validation.
+
+For computational reproduction, download and extract the ZIP archive to preserve the required directory structure.
 
 ## Run in RStudio
 Extract the ZIP, open `RUN_ACTL6B.R` and click Source. The default runs setup only. It downloads the original Xena HiSeqV2 expression matrix and obtains TCGA molecular annotations, restores the 509-case clinical snapshot and checks ACTL6B values against it. After successful setup, set `RUN_ALL <- TRUE` in the runner to execute the numbered scripts. The scripts stop on errors; do not bypass cohort or expression checks. Outputs are written under `data/TCGA` and `data/CGGA`. Some steps install packages; others require preinstallation. R 4.5.3 was used in the manuscript workflow. Package versions should be recorded from the original session if available; this is not a locked environment.
